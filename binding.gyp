@@ -1,7 +1,10 @@
 {
   "variables": {
     "module_name%": "keytar",
-    "module_path%": "lib/binding"
+    "module_path%": "lib/binding",
+    # Node >= 24 common.gypi references this on Windows, but process.config of
+    # older host Node (used by prebuild's node-gyp) doesn't define it.
+    "enable_thin_lto%": "false"
   },
   'targets': [
     {
