@@ -1,0 +1,128 @@
+# PR check: builds the same targets as prebuild.yml, without uploading to a release.
+# Keep the target list in sync with prebuild.yml.
+name: build
+on:
+  pull_request:
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  CC: "clang"
+  CXX: "clang++"
+  npm_config_clang: "1"
+jobs:
+  macos:
+    name: Build Binaries for macOS
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+      - uses: actions/checkout@v4
+      - run: npm i
+      - name: Build
+        run: |
+          npm run prebuild -- -t 22.3.27 -r electron --arch arm64
+          npm run prebuild -- -t 32.2.5 -r electron --arch arm64
+          npm run prebuild -- -t 44.10.1 -r electron --arch arm64
+          npm run prebuild -- -t 20.18.0 -r node --arch arm64
+          npm run prebuild -- -t 22.15.0 -r node --arch arm64
+          npm run prebuild -- -t 22.20.0 -r node --arch arm64
+          npm run prebuild -- -t 24.22.1 -r node --arch arm64
+  macos-x64:
+    name: Build Binaries for macOS (x64)
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+      - uses: actions/checkout@v4
+      - run: npm i
+      - name: Build
+        run: |
+          npm run prebuild -- -t 22.3.27 -r electron --arch x64
+          npm run prebuild -- -t 32.2.5 -r electron --arch x64
+          npm run prebuild -- -t 44.10.1 -r electron --arch x64
+          npm run prebuild -- -t 20.18.0 -r node --arch x64
+          npm run prebuild -- -t 22.15.0 -r node --arch x64
+          npm run prebuild -- -t 22.20.0 -r node --arch x64
+          npm run prebuild -- -t 24.22.1 -r node --arch x64
+  windows:
+    name: Build Binaries for Windows
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/checkout@v4
+      - run: npm i
+      - name: Build
+        run: |
+          npm run prebuild -- -t 22.3.27 -r electron --arch ia32
+          npm run prebuild -- -t 22.3.27 -r electron --arch x64
+          npm run prebuild -- -t 22.3.27 -r electron --arch arm64
+          npm run prebuild -- -t 32.2.5 -r electron --arch ia32
+          npm run prebuild -- -t 32.2.5 -r electron --arch x64
+          npm run prebuild -- -t 32.2.5 -r electron --arch arm64
+          npm run prebuild -- -t 44.10.1 -r electron --arch ia32
+          npm run prebuild -- -t 44.10.1 -r electron --arch x64
+          npm run prebuild -- -t 44.10.1 -r electron --arch arm64
+          npm run prebuild -- -t 20.18.0 -r node --arch ia32
+          npm run prebuild -- -t 20.18.0 -r node --arch x64
+          npm run prebuild -- -t 20.18.0 -r node --arch arm64
+          npm run prebuild -- -t 22.15.0 -r node --arch ia32
+          npm run prebuild -- -t 22.15.0 -r node --arch x64
+          npm run prebuild -- -t 22.15.0 -r node --arch arm64
+          npm run prebuild -- -t 22.20.0 -r node --arch ia32
+          npm run prebuild -- -t 22.20.0 -r node --arch x64
+          npm run prebuild -- -t 22.20.0 -r node --arch arm64
+          npm run prebuild -- -t 24.22.1 -r node --arch x64
+          npm run prebuild -- -t 24.22.1 -r node --arch arm64
+  linux:
+    name: Build Binaries for Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: sudo apt-get update && sudo apt-get install libsecret-1-dev -y
+      - uses: actions/checkout@v4
+      - run: npm i
+      - name: Build
+        run: |
+          npm run prebuild -- -t 22.3.27 -r electron --arch x64
+          npm run prebuild -- -t 22.3.27 -r electron --arch arm64
+          npm run prebuild -- -t 32.2.5 -r electron --arch x64
+          npm run prebuild -- -t 32.2.5 -r electron --arch arm64
+          npm run prebuild -- -t 44.10.1 -r electron --arch x64
+          npm run prebuild -- -t 44.10.1 -r electron --arch arm64
+          npm run prebuild -- -t 20.18.0 -r node --arch x64
+          npm run prebuild -- -t 20.18.0 -r node --arch arm64
+          npm run prebuild -- -t 22.15.0 -r node --arch x64
+          npm run prebuild -- -t 22.15.0 -r node --arch arm64
+          npm run prebuild -- -t 22.20.0 -r node --arch x64
+          npm run prebuild -- -t 22.20.0 -r node --arch arm64
+          npm run prebuild -- -t 24.22.1 -r node --arch x64
+          npm run prebuild -- -t 24.22.1 -r node --arch arm64
